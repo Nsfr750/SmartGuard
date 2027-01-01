@@ -1,0 +1,8 @@
+1.1.0 
+- web UI language selector (Italian/English), 
+- disk-type color badges (HDD/SSD/NVMe), 
+- copyright footer, 
+- improved disk detection (>26 disks, standby placeholders, USB SAT bridges, duplicate serials)
+
+1.0.0 
+- first release

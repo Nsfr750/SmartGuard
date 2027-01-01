@@ -1,0 +1,66 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartGuard</title>
+<style>
+:root{color-scheme:light dark;--bg:#e6eaee;--bay:#fff;--ink:#17222d;--dim:#5b6875;--buono:#16835a;--attenzione:#b77400;--critico:#c4322b}
+@media(prefers-color-scheme:dark){:root{--bg:#131a21;--bay:#1e2832;--ink:#e8eef3;--dim:#98a6b3;--buono:#45c790;--attenzione:#f0ae38;--critico:#ff7066}}
+body{margin:0 auto;max-width:860px;padding:24px 14px;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+details{background:var(--bay);border-left:14px solid var(--c);border-radius:3px 10px 10px 3px;margin:10px 0;padding:12px 16px}
+summary{cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:4px 16px}
+b.s{color:var(--c);font-size:1.5rem;text-align:right}small{color:var(--dim)}
+b.k{font-size:.7rem;color:#fff;border-radius:4px;padding:1px 6px;margin-right:5px;background:var(--dim);vertical-align:1px}
+b.k.hdd{background:#4a7fb5}b.k.ssd{background:#7a5fc0}b.k.nvme{background:#b0467c}
+table{border-collapse:collapse;margin:8px 0}td{padding:2px 16px 2px 0}
+button,select{font:inherit;padding:6px 14px;border:1px solid var(--dim);border-radius:6px;background:none;color:inherit;cursor:pointer}
+svg{display:block;width:100%;height:48px}
+footer{margin-top:20px;text-align:center;color:var(--dim);font-size:.85rem}
+</style>
+<header><div><h1 style="margin:0">SmartGuard</h1><small id="u"></small></div><div><select id="g"><option value="it">Italiano</option><option value="en">English</option></select> <button id="r"></button></div></header>
+<p id="e" role="alert"></p><main id="l"></main>
+<script>
+const $=i=>document.getElementById(i);
+const T={
+it:{nd:"n/d",reread:"Rileggi i dischi",loading:"Lettura dei dischi in corso…",no_resp:"Il servizio non risponde.",last:"Ultima lettura: ",risk:"rischio",standby:", in standby",no_signals:"Nessun segnale di guasto",serial:"Seriale",hours:"Ore di funzionamento",wear_l:"Usura",eta:"Fine vita stimata (usura)",eta_days:"circa {0} giorni",selftest:"Autotest",temp_hist:"Temperatura, ultime {0} letture",test_short:"Avvia test breve",test_long:"Avvia test esteso",started:"Test avviato",not_started:"Test non avviato",buono:"buono",attenzione:"attenzione",critico:"critico",
+smart_failed:"Il disco dichiara fallito il test SMART",attr_below:"Attributo sotto soglia: {0}",nvme_crit:"Avviso critico NVMe attivo",spare:"Blocchi di riserva esauriti",wear:"Usura SSD al {0}%",temp:"Temperatura alta: {0} °C",growing:"Contatore {0} in crescita negli ultimi 7 giorni",unreadable:"SMART non leggibile (verifica connessione o bridge USB)",
+w_5:"Settori riallocati: {0}",w_10:"Tentativi di avvio ripetuti: {0}",w_187:"Errori non correggibili: {0}",w_188:"Timeout dei comandi: {0}",w_197:"Settori in attesa: {0}",w_198:"Settori illeggibili: {0}",w_199:"Errori CRC (controlla cavo o slot): {0}",w_media_errors:"Errori sul supporto: {0}",
+a_5:"Settori riallocati",a_10:"Tentativi di avvio",a_187:"Errori non correggibili",a_188:"Timeout comandi",a_197:"Settori in attesa",a_198:"Settori illeggibili",a_199:"Errori CRC",a_critical_warning:"Avviso critico",a_media_errors:"Errori sul supporto",a_available_spare:"Riserva disponibile",a_available_spare_threshold:"Soglia riserva",a_num_err_log_entries:"Voci log errori",a_unsafe_shutdowns:"Spegnimenti non sicuri",
+e_no_smartctl:"smartctl non trovato: installa smartmontools 7.0 o superiore.",e_no_disks:"Nessun disco letto. Verifica che il servizio giri come root.",e_read_failed:"Lettura fallita"},
+en:{nd:"n/a",reread:"Rescan disks",loading:"Reading disks…",no_resp:"The service is not responding.",last:"Last reading: ",risk:"risk",standby:", in standby",no_signals:"No failure signals",serial:"Serial",hours:"Power-on hours",wear_l:"Wear",eta:"Estimated end of life (wear)",eta_days:"about {0} days",selftest:"Self-test",temp_hist:"Temperature, last {0} readings",test_short:"Start short test",test_long:"Start extended test",started:"Test started",not_started:"Test not started",buono:"good",attenzione:"warning",critico:"critical",
+smart_failed:"The disk reports SMART failure",attr_below:"Attribute below threshold: {0}",nvme_crit:"NVMe critical warning active",spare:"Spare blocks exhausted",wear:"SSD wear at {0}%",temp:"High temperature: {0} °C",growing:"Counter {0} growing in the last 7 days",unreadable:"SMART not readable (check connection or USB bridge)",
+w_5:"Reallocated sectors: {0}",w_10:"Repeated spin-up attempts: {0}",w_187:"Uncorrectable errors: {0}",w_188:"Command timeouts: {0}",w_197:"Pending sectors: {0}",w_198:"Unreadable sectors: {0}",w_199:"CRC errors (check cable or slot): {0}",w_media_errors:"Media errors: {0}",
+a_5:"Reallocated sectors",a_10:"Spin-up attempts",a_187:"Uncorrectable errors",a_188:"Command timeouts",a_197:"Pending sectors",a_198:"Unreadable sectors",a_199:"CRC errors",a_critical_warning:"Critical warning",a_media_errors:"Media errors",a_available_spare:"Available spare",a_available_spare_threshold:"Spare threshold",a_num_err_log_entries:"Error log entries",a_unsafe_shutdowns:"Unsafe shutdowns",
+e_no_smartctl:"smartctl not found: install smartmontools 7.0 or newer.",e_no_disks:"No disks read. Check that the service runs as root.",e_read_failed:"Read failed"}
+};
+let lang=localStorage.sg_lang||(navigator.language||"").slice(0,2);if(!T[lang])lang="it";
+const t=(k,a)=>{const s=T[lang][k]??T.it[k]??k;return a===undefined?s:String(s).replace("{0}",a)};
+const esc=s=>String(s??T[lang].nd).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const an=k=>T[lang]["a_"+k]||T.it["a_"+k]||k;
+const why=w=>esc(w[0]=="growing"?t("growing",an(w[1])):t(w[0],w[1]));
+const post=u=>fetch(u,{method:"POST",headers:{"X-SG":"1"}});
+let S=null;
+function spark(v){v=v.filter(x=>x!=null);if(v.length<2)return"";const a=Math.min(...v)-2,b=Math.max(...v)+2;
+return`<small>${t("temp_hist",v.length)}</small><svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" vector-effect="non-scaling-stroke" points="${v.map((x,i)=>i*100/(v.length-1)+","+(40-(x-a)/(b-a)*40)).join(" ")}"/></svg>`}
+function render(s){
+ $("e").textContent=s.error?esc(t(s.error))+(s.error_detail?": "+esc(s.error_detail):""):"";
+ if(!s.updated){$("l").textContent=s.error?"":t("loading");return}
+ $("u").textContent=t("last")+new Date(s.updated*1000).toLocaleString(lang);
+ const open=[...document.querySelectorAll("details[open]")].map(x=>x.dataset.s);
+ $("l").innerHTML=Object.values(s.disks).sort((a,b)=>b.score-a.score).map(d=>`<details data-s="${esc(d.serial)}" style="--c:var(--${d.level})"${open.includes(d.serial)?" open":""}>
+<summary><strong>${esc(d.model)}</strong><b class="s">${d.score}</b><small><b class="k ${String(d.kind).toLowerCase()}">${esc(d.kind)}</b>${esc(d.dev)}, ${(d.size/1e12).toFixed(2)} TB, ${esc(d.temp)} °C${d.asleep?t("standby"):""}</small><small style="color:var(--c)">${t("risk")}: ${t(d.level)}</small></summary>
+<ul>${d.why.length?d.why.map(w=>`<li>${why(w)}</li>`).join(""):`<li>${esc(t("no_signals"))}</li>`}</ul>
+<table><tr><td>${t("serial")}<td>${esc(d.serial)}<tr><td>${t("hours")}<td>${esc(d.hours)}
+${d.wear!=null?`<tr><td>${t("wear_l")}<td>${d.wear}%`:""}${d.eta_days!=null?`<tr><td>${t("eta")}<td>${t("eta_days",d.eta_days)}`:""}
+${Object.entries(d.m).map(([k,v])=>`<tr><td>${esc(an(k))}<td>${esc(v)}`).join("")}
+${d.test?`<tr><td>${t("selftest")}<td>${esc(d.test)}`:""}</table>${spark(d.temps)}
+<button data-t="short">${t("test_short")}</button> <button data-t="long">${t("test_long")}</button></details>`).join("");
+}
+async function load(){
+ try{S=await(await fetch("/api/disks")).json()}catch{$("e").textContent=t("no_resp");return}
+ render(S);
+}
+function apply(){document.documentElement.lang=lang;$("g").value=lang;$("r").textContent=t("reread");if(S)render(S);else $("l").textContent=t("loading")}
+$("g").onchange=e=>{lang=e.target.value;localStorage.sg_lang=lang;apply()};
+$("l").onclick=async e=>{const k=e.target.dataset.t;if(!k)return;const r=await post(`/api/test?kind=${k}&serial=${encodeURIComponent(e.target.closest("details").dataset.s)}`);e.target.textContent=t(r.ok?"started":"not_started")};
+$("r").onclick=async()=>{await post("/api/scan");load()};
+apply();load();setInterval(load,30000);
+</script><footer>© Copyright 2027 <a style="color:inherit" href="https://www.tuxxle.org">Nsfr750</a> - All rights reserved.</footer></html>

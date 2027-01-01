@@ -1,0 +1,1 @@
+SMART analysis and failure-risk estimation for HDD, SSD and NVMe. User: admin; password in /usr/local/etc/smartguard/password
