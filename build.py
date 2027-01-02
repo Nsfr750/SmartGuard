@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Crea il file .apk (APKG 2.0): python3 build.py"""
-import io, json, struct, tarfile, zipfile, zlib
+import io, json, os, struct, sys, tarfile, zipfile, zlib
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from version import __version__
 def chunk(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
 def icon(size):
     u = size / 90
@@ -25,6 +27,9 @@ def tar(*items):
         for src, name in items: t.add(src, name, filter=fix)
     return b.getvalue()
 g = json.load(open("CONTROL/config.json"))["general"]
+assert g["version"] == __version__, f'version.py ({__version__}) != config.json ({g["version"]})'
+src = open("app/server.py", encoding="utf-8").read()
+assert f'VERSION = "{__version__}"' in src, f'server.py VERSION != version.py ({__version__})'
 out = f'{g["package"]}_{g["version"]}_{g["architecture"]}.apk'
 with zipfile.ZipFile(out, "w") as z:
     z.writestr("apkg-version", "2.0\n")

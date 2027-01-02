@@ -1,3 +1,25 @@
+1.4.0 
+- SMART history export (GET /api/history, JSON/CSV) + UI button, 
+- scheduled automatic self-tests (SG_SELFTEST_DAYS/SG_SELFTEST_KIND), 
+- expandable full SMART attribute table in the UI, 
+- configurable score weights/levels/limits (config.json in data dir), 
+- auth rate limiting with IP lockout (SG_MAXFAILS/SG_LOCKOUT), 
+- web UI now in 11 languages with RTL support (it/en/de/fr/es/pt/ru/zh/ja/ar/he), 
+- built-in help dialog (SMART, score and levels explained), 
+- adaptive UI refresh, version + GitHub link in footer
+
+1.3.0 
+- parallel disk scanning (ThreadPoolExecutor, SG_WORKERS), 
+- notifications on recovery + syslog/ADM event log + custom command (SG_NOTIFY_CMD), 
+- optional HTTPS (SG_CERT + SG_KEY)
+
+1.2.0 
+- alert notifications via webhook and/or SMTP when a disk's risk level worsens, 
+- configurable scan interval and temperature thresholds (env vars), 
+- risk-score history sparkline and self-test progress in the UI, 
+- rotating log file, pytest test suite, 
+- fixes: negative EOL estimate, /api/test crash without smartctl, non-blocking rescan, duplicate-serial history
+
 1.1.0 
 - web UI language selector (Italian/English), 
 - disk-type color badges (HDD/SSD/NVMe), 
